@@ -24,6 +24,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.database_migration_projects : (
+        can(regex("^^[a-zA-Z0-9][a-zA-Z0-9\\-_.]+$*$", v.name))
+      )
+    ])
+    error_message = "must start with letters/numbers and can contain letters, numbers, underscores, dashes and periods"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_projects : (
+        can(regex("^^[a-zA-Z0-9][a-zA-Z0-9\\-_.]+$*$", v.service_name))
+      )
+    ])
+    error_message = "must start with letters/numbers and can contain letters, numbers, underscores, dashes and periods"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_projects : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -48,11 +64,35 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.database_migration_projects : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_projects : (
+        contains(["MongoDb", "MySQL", "PostgreSql", "SQL", "Unknown"], v.source_platform)
+      )
+    ])
+    error_message = "must be one of: MongoDb, MySQL, PostgreSql, SQL, Unknown"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_projects : (
+        contains(["AzureDbForMySql", "AzureDbForPostgreSql", "MongoDb", "SQLDB", "SQLMI", "Unknown"], v.target_platform)
+      )
+    ])
+    error_message = "must be one of: AzureDbForMySql, AzureDbForPostgreSql, MongoDb, SQLDB, SQLMI, Unknown"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_projects : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
