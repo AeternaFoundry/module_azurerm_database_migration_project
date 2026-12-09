@@ -8,5 +8,15 @@ resource "azurerm_database_migration_project" "database_migration_projects" {
   source_platform     = each.value.source_platform
   target_platform     = each.value.target_platform
   tags                = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
