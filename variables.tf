@@ -83,10 +83,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.database_migration_projects : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_projects : (
         contains(["MongoDb", "MySQL", "PostgreSql", "SQL", "Unknown"], v.source_platform)
       )
     ])
-    error_message = "must be one of: MongoDb, MySQL, PostgreSql, SQL, Unknown"
+    error_message = "must be one of: \"MongoDb\", \"MySQL\", \"PostgreSql\", \"SQL\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -94,7 +102,7 @@ EOT
         contains(["AzureDbForMySql", "AzureDbForPostgreSql", "MongoDb", "SQLDB", "SQLMI", "Unknown"], v.target_platform)
       )
     ])
-    error_message = "must be one of: AzureDbForMySql, AzureDbForPostgreSql, MongoDb, SQLDB, SQLMI, Unknown"
+    error_message = "must be one of: \"AzureDbForMySql\", \"AzureDbForPostgreSql\", \"MongoDb\", \"SQLDB\", \"SQLMI\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -104,6 +112,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
